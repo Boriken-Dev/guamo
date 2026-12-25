@@ -30,7 +30,8 @@ impl ConnectionString {
     /// The text with every secret behind [`HIDDEN`]: the password, an option the dialect
     /// declares secret, `password` however it is written, a value the dialect finds in a rest it
     /// owns, and every option the dialect does not declare unless `vouched` answers `true` for
-    /// its key (as [`Pair::key`](super::Pair::key) reads it).
+    /// its key (as [`Pair::key`](super::Pair::key) reads it). The user, the hosts, the path, the
+    /// keys and the fragment are shown.
     ///
     /// `Display` is `shown(|_| false)`.
     #[must_use]
@@ -240,12 +241,17 @@ impl ConnectionString {
     }
 }
 
-/// `text` with each range replaced; the ranges do not overlap.
+/// `text` with each range replaced. A range that overlaps the one before it adds to what that
+/// one replaces: a dialect's ranges may overlap, and nothing of either is shown.
 fn splice(text: &str, mut edits: Vec<(Range<usize>, Cow<'_, str>)>) -> String {
     edits.sort_by_key(|(range, _)| (range.start, range.end));
     let mut out = String::with_capacity(text.len());
     let mut from = 0;
     for (range, replacement) in edits {
+        if range.start < from {
+            from = from.max(range.end);
+            continue;
+        }
         out.push_str(&text[from..range.start]);
         out.push_str(&replacement);
         from = range.end;

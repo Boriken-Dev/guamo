@@ -145,7 +145,10 @@ pub(crate) fn host(text: &str, range: Range<usize>) -> Result<HostSpan, crate::E
         };
         (name, port)
     } else {
-        match written.rfind(':') {
+        match written.find(':') {
+            Some(colon) if written[colon + 1..].contains(':') => {
+                return Err(at(range.start, Problem::Bracket));
+            }
             Some(colon) => (
                 range.start..range.start + colon,
                 Some((range.start + colon + 1, &written[colon + 1..])),

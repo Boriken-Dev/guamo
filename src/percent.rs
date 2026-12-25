@@ -139,24 +139,14 @@ pub(crate) fn encode_userinfo(out: &mut String, text: &str) {
 }
 
 /// `bytes` encoded for one path component of a local path: what RFC 3986 allows in a segment
-/// is kept, `%`, `?`, `#`, `/`, `\` and everything outside ASCII are escaped.
+/// is kept but `!`, which before a `/` ends an archive's address; `%`, `?`, `#`, `/`, `\` and
+/// everything outside ASCII are escaped.
 pub(crate) fn encode_segment(out: &mut String, bytes: &[u8]) {
     encode_into(out, bytes, |byte| {
         unreserved(byte)
             || matches!(
                 byte,
-                b'!' | b'$'
-                    | b'&'
-                    | b'\''
-                    | b'('
-                    | b')'
-                    | b'*'
-                    | b'+'
-                    | b','
-                    | b';'
-                    | b'='
-                    | b':'
-                    | b'@'
+                b'$' | b'&' | b'\'' | b'(' | b')' | b'*' | b'+' | b',' | b';' | b'=' | b':' | b'@'
             )
     });
 }

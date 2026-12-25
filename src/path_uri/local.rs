@@ -58,7 +58,7 @@ impl PathUri {
             return Err(LocalError::OtherHost.into());
         }
         let path = self.path();
-        if !path.is_empty() && !path.starts_with('/') {
+        if !path.starts_with('/') {
             return Err(LocalError::NotAbsolute.into());
         }
         let mut out = Vec::with_capacity(path.len());
@@ -87,7 +87,7 @@ impl PathUri {
     /// # Errors
     ///
     /// [`LocalError::NotAbsolute`] for a path with neither a drive and a root nor a UNC host
-    /// (`x\y`, `\x`, `C:x`), [`LocalError::Nul`] for a NUL.
+    /// (`x\y`, `\x`, `C:x`, `C:`) or of a device (`\\.\…`), [`LocalError::Nul`] for a NUL.
     pub fn from_windows_path(path: &str) -> Result<Self, Error> {
         if path.contains('\0') {
             return Err(LocalError::Nul.into());
@@ -101,15 +101,13 @@ impl PathUri {
         let mut text = String::from("file:");
         let names: &str = if let Some(unc) = slashed.strip_prefix("//") {
             let host_end = unc.find('/').unwrap_or(unc.len());
-            if host_end == 0 {
+            if host_end == 0 || is_device(&unc.as_bytes()[..host_end]) {
                 return Err(LocalError::NotAbsolute.into());
             }
             text.push_str("//");
             percent::encode_segment(&mut text, &unc.as_bytes()[..host_end]);
             &unc[host_end..]
-        } else if is_drive(slashed.as_bytes())
-            && matches!(slashed.as_bytes().get(2), None | Some(b'/'))
-        {
+        } else if is_drive(slashed.as_bytes()) && slashed.as_bytes().get(2) == Some(&b'/') {
             text.push_str("///");
             text.push_str(&slashed[..2]);
             &slashed[2..]
@@ -135,8 +133,8 @@ impl PathUri {
     ///
     /// # Errors
     ///
-    /// [`LocalError::NotFile`] for another scheme, [`LocalError::OtherHost`] for a user or a
-    /// port, [`LocalError::NoDrive`] for a path on this computer with no drive,
+    /// [`LocalError::NotFile`] for another scheme, [`LocalError::OtherHost`] for a user, a port or
+    /// a host `.` or `?`, which Windows reads as a device, [`LocalError::NoDrive`] for a path on this computer with no drive,
     /// [`LocalError::EncodedSeparator`] for a component that decodes to `/` or `\`,
     /// [`LocalError::Nul`], and [`LocalError::NotUnicode`] for a name that is not UTF-8.
     pub fn to_windows_path(&self) -> Result<String, Error> {
@@ -178,6 +176,9 @@ impl PathUri {
             }
             if host.contains(&0) {
                 return Err(LocalError::Nul.into());
+            }
+            if is_device(&host) {
+                return Err(LocalError::OtherHost.into());
             }
             let host = core::str::from_utf8(&host).map_err(|_| LocalError::NotUnicode)?;
             out.push_str(r"\\");
@@ -263,6 +264,11 @@ impl PathUri {
             Some(authority) => authority.eq_ignore_ascii_case("localhost"),
         }
     }
+}
+
+/// Whether a UNC host is no host: `\\.\` and `\\?\` name devices, past every check of a path.
+fn is_device(host: &[u8]) -> bool {
+    matches!(host, b"." | b"?")
 }
 
 fn is_drive(bytes: &[u8]) -> bool {

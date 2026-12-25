@@ -241,7 +241,7 @@ fn a_folder_in_a_git_repository() {
     let parsed = path_row("git+https://h/o/r.git!/folder");
     assert_eq!(parsed.inner().unwrap().as_str(), "git+https://h/o/r.git");
     let names: Vec<&str> = parsed.components().map(|part| part.as_str()).collect();
-    assert_eq!(names, ["folder"]);
+    assert_eq!(names, ["o", "r.git!", "folder"]);
 }
 
 #[test]

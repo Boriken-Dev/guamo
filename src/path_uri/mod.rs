@@ -24,7 +24,7 @@ use crate::split::{self, Hier};
 /// Building, joining, comparing and printing do no I/O. The text is kept as written; the host
 /// keeps its spelling and is compared without case, as the scheme is. A scheme guamo has never
 /// heard of parses and prints. A file inside an archive is `zip:<address>!/<member>`, the inner
-/// address whole, and the components are the member's.
+/// address whole, and the components are the member's. Anywhere else a `!` is part of a name.
 ///
 /// Everything about containment works on decoded components, never on text: see
 /// [`is_under`](Self::is_under).
@@ -37,7 +37,7 @@ pub struct PathUri {
     /// Where the components start: after the root `/`, after the `!/` of an archive member, or
     /// at the start of a path with no root.
     base_end: usize,
-    /// The `!` of `!/` when the address names a member of the address before it.
+    /// The `!` of `!/` when the address is `scheme:<address>!/<member>`.
     bang: Option<usize>,
 }
 
@@ -57,12 +57,11 @@ impl PathUri {
         refuse_passwords(text, start)?;
         let rest = &text[start..];
         let (hier, bang) = if rest.starts_with("//") {
-            let hier = split::hier(text, start);
-            let bang = text[hier.path.clone()]
-                .rfind("!/")
-                .map(|offset| hier.path.start + offset);
-            (hier, bang)
-        } else if let Some(offset) = rest.rfind("!/") {
+            (split::hier(text, start), None)
+        } else if let Some(offset) = rest
+            .rfind("!/")
+            .filter(|&offset| split::scheme_of(&rest[..offset]).is_some())
+        {
             // The inner address is whole: only the member is split at `?` and `#`.
             let bang = start + offset;
             let mut member = split::hier_path(text, bang + 2);
@@ -179,14 +178,14 @@ impl PathUri {
     }
 
     /// The address an archive member is in: `file:///a.zip` for `zip:file:///a.zip!/b/c`, the
-    /// repository for `git+https://h/r.git!/folder`. `None` when there is no `!/`.
+    /// repository for `git+https://h/r.git!/folder`. `None` when there is no `!/`, and for a
+    /// `file:` address, where `Yahoo!/a` is a file in a folder.
     #[must_use]
     pub fn inner(&self) -> Option<Self> {
-        let bang = self.bang?;
-        let inner = if self.hier.authority.is_some() {
-            &self.text[..bang]
-        } else {
-            &self.text[self.scheme_end + 1..bang]
+        let inner = match self.bang {
+            Some(bang) => &self.text[self.scheme_end + 1..bang],
+            None if self.scheme().eq_ignore_ascii_case("file") => return None,
+            None => &self.text[..self.hier.path.start + self.path().rfind("!/")?],
         };
         Self::parse(inner).ok()
     }

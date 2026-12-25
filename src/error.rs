@@ -50,7 +50,7 @@ pub enum Error {
 pub enum Problem {
     /// A port that is not a number from 0 to 65535.
     Port,
-    /// A `[` with no `]` closing the IP literal, or text after the `]` that is no port.
+    /// An IP literal with no brackets, a `[` with no `]`, or text after the `]` that is no port.
     Bracket,
     /// A `%` not followed by two hexadecimal digits.
     Escape,
@@ -143,7 +143,7 @@ impl fmt::Display for Problem {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
             Self::Port => "a port that is not a number from 0 to 65535",
-            Self::Bracket => "an IP literal not closed by `]` or followed by no port",
+            Self::Bracket => "an IP literal not in `[` and `]`, or followed by what is no port",
             Self::Escape => "a `%` not followed by two hexadecimal digits",
             Self::Utf8 => "an escape that decodes to bytes that are not UTF-8",
             Self::Undeclared => "an option the dialect does not declare",

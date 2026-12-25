@@ -302,7 +302,6 @@ fn rule_5_windows_drives_and_unc_paths() {
             r"C:\data\app.db",
         ),
         (r"C:\", "file:///C:/", r"C:\"),
-        ("C:", "file:///C:/", r"C:\"),
         (
             r"\\server\share\x",
             "file://server/share/x",
@@ -321,7 +320,7 @@ fn rule_5_windows_drives_and_unc_paths() {
         assert_eq!(address.as_str(), text, "{path}");
         assert_eq!(address.to_windows_path().unwrap(), back, "{path}");
     }
-    for relative in ["x\\y", "\\x", "C:x", "", "\\\\"] {
+    for relative in ["x\\y", "\\x", "C:x", "C:", "", "\\\\"] {
         assert_eq!(
             PathUri::from_windows_path(relative),
             Err(LocalError::NotAbsolute.into()),
