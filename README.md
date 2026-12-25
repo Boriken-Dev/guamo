@@ -1,16 +1,15 @@
 # guamo
 
-[![Version](https://img.shields.io/crates/v/guamo.svg)](https://crates.io/crates/guamo)
-[![Rust version](https://img.shields.io/crates/msrv/guamo.svg)](https://crates.io/crates/guamo)
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](https://github.com/Boriken-Dev/guamo/blob/main/LICENSE)
-[![Docs](https://img.shields.io/docsrs/guamo)](https://docs.rs/guamo)
 [![CI](https://img.shields.io/github/actions/workflow/status/Boriken-Dev/guamo/test.yml)](https://github.com/Boriken-Dev/guamo/actions/workflows/test.yml)
 
 **One way to read an address: a scheme always, which alone picks the kind, and after it that
 kind's own form as written.** A `ConnectionString` says what to connect to and keeps its secrets
 out of everything shown; a `PathUri` names a file or a folder and has an algebra over its path,
-with no I/O. No dependency, no `unsafe`, and `no_std` with `alloc`. See the
-[API reference](https://docs.rs/guamo).
+with no I/O. No dependency, no `unsafe`, and `no_std` with `alloc`. The public API, item by item,
+is in [`AGENTS.md`](https://github.com/Boriken-Dev/guamo/blob/main/AGENTS.md).
+
+> **Status: alpha.** Unreleased: depend on a git revision; the API may change at any commit.
 
 ## Features
 
@@ -30,7 +29,7 @@ with no I/O. No dependency, no `unsafe`, and `no_std` with `alloc`. See the
 ## Installation
 
 ```bash
-cargo add guamo
+cargo add guamo --git https://github.com/Boriken-Dev/guamo
 ```
 
 | Feature | Adds | Needed for | Default |
@@ -114,11 +113,6 @@ cargo test --all-features
 cargo test --no-default-features
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 ```
-
-### Releasing
-
-Nothing is published yet. A release is a `v*` tag: the release workflow runs the tests and a
-strict documentation build, then makes a GitHub release from the tag's `CHANGELOG.md` section.
 
 ## License
 
