@@ -465,7 +465,7 @@ pub struct Pair<'a> {
     kind: OptionKind,
 }
 
-impl Pair<'_> {
+impl<'a> Pair<'a> {
     /// The key, decoded, lower-cased under [`KeyCase::Lower`].
     #[must_use]
     pub fn key(&self) -> &str {
@@ -486,7 +486,7 @@ impl Pair<'_> {
 
     /// The pair as written, `=` included.
     #[must_use]
-    pub fn as_written(&self) -> &str {
+    pub fn as_written(&self) -> &'a str {
         self.written
     }
 }
