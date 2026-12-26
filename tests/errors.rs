@@ -8,7 +8,7 @@ use alloc::collections::BTreeSet;
 
 use guamo::connection::{Place, Taken};
 use guamo::dialect::{OptionKind, Repeated, Undeclared};
-use guamo::{ConnectionString, Dialect, Error, PathUri, Standard};
+use guamo::{ConnectionString, Dialect, Error, Standard, Uri};
 use support::{Desktop, parse};
 
 const SECRET: &str = "s3cret";
@@ -35,7 +35,7 @@ fn every_error() -> Vec<Error> {
     let s = SECRET;
     let standard = |text: String| ConnectionString::parse(&text, &Standard).unwrap_err();
     let strict = |text: String| ConnectionString::parse(&text, &Strict).unwrap_err();
-    let path = |text: String| PathUri::parse(&text).unwrap_err();
+    let path = |text: String| Uri::parse(&text).unwrap_err();
     vec![
         standard(format!("{s}pass")),
         parse(&format!("zzz://u:{s}@h")).unwrap_err(),
@@ -54,42 +54,39 @@ fn every_error() -> Vec<Error> {
             &Standard,
         )
         .unwrap_err(),
-        PathUri::parse("https://h/")
+        Uri::parse("https://h/")
             .unwrap()
             .child(&format!("{s}/x"))
             .unwrap_err(),
-        PathUri::parse("https://h/")
-            .unwrap()
-            .child(".")
-            .unwrap_err(),
-        PathUri::parse("https://h/").unwrap().child("").unwrap_err(),
-        PathUri::parse("https://h/")
+        Uri::parse("https://h/").unwrap().child(".").unwrap_err(),
+        Uri::parse("https://h/").unwrap().child("").unwrap_err(),
+        Uri::parse("https://h/")
             .unwrap()
             .child(&format!("{s}\t"))
             .unwrap_err(),
         path(format!("https://h/{s}%zz")),
-        PathUri::parse(&format!("https://h/{s}"))
+        Uri::parse(&format!("https://h/{s}"))
             .unwrap()
             .to_unix_path()
             .unwrap_err(),
-        PathUri::parse(&format!("file://{s}/x"))
+        Uri::parse(&format!("file://{s}/x"))
             .unwrap()
             .to_unix_path()
             .unwrap_err(),
-        PathUri::from_unix_path(format!("{s}/x").as_bytes()).unwrap_err(),
-        PathUri::parse(&format!("file:///{s}"))
+        Uri::from_unix_path(format!("{s}/x").as_bytes()).unwrap_err(),
+        Uri::parse(&format!("file:///{s}"))
             .unwrap()
             .to_windows_path()
             .unwrap_err(),
-        PathUri::parse(&format!("file:///{s}%2Fx"))
+        Uri::parse(&format!("file:///{s}%2Fx"))
             .unwrap()
             .to_unix_path()
             .unwrap_err(),
-        PathUri::parse(&format!("file:///{s}%00"))
+        Uri::parse(&format!("file:///{s}%00"))
             .unwrap()
             .to_unix_path()
             .unwrap_err(),
-        PathUri::parse(&format!("file:///C:/{s}%FF"))
+        Uri::parse(&format!("file:///C:/{s}%FF"))
             .unwrap()
             .to_windows_path()
             .unwrap_err(),

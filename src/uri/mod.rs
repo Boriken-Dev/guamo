@@ -29,7 +29,7 @@ use crate::split::{self, Hier};
 /// Everything about containment works on decoded components, never on text: see
 /// [`is_under`](Self::is_under).
 #[derive(Clone)]
-pub struct PathUri {
+pub struct Uri {
     text: String,
     scheme_end: usize,
     hier: Hier,
@@ -41,7 +41,7 @@ pub struct PathUri {
     bang: Option<usize>,
 }
 
-impl PathUri {
+impl Uri {
     /// Reads `text`, which must start with a scheme.
     ///
     /// # Errors
@@ -401,7 +401,7 @@ fn has_control(decoded: &[u8]) -> bool {
         || core::str::from_utf8(decoded).is_ok_and(|text| text.chars().any(char::is_control))
 }
 
-/// One component of a [`PathUri`]'s path.
+/// One component of a [`Uri`]'s path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Component<'a> {
     written: &'a str,
@@ -430,19 +430,19 @@ impl<'a> Component<'a> {
     }
 }
 
-impl fmt::Display for PathUri {
+impl fmt::Display for Uri {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.text)
     }
 }
 
-impl fmt::Debug for PathUri {
+impl fmt::Debug for Uri {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.debug_tuple("PathUri").field(&self.text).finish()
+        formatter.debug_tuple("Uri").field(&self.text).finish()
     }
 }
 
-impl FromStr for PathUri {
+impl FromStr for Uri {
     type Err = Error;
 
     fn from_str(text: &str) -> Result<Self, Error> {
@@ -451,21 +451,21 @@ impl FromStr for PathUri {
 }
 
 /// Equal when the scheme and the host are equal without case and the rest is written alike.
-impl PartialEq for PathUri {
+impl PartialEq for Uri {
     fn eq(&self, other: &Self) -> bool {
         self.lowered() == other.lowered()
     }
 }
 
-impl Eq for PathUri {}
+impl Eq for Uri {}
 
-impl Hash for PathUri {
+impl Hash for Uri {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.lowered().hash(state);
     }
 }
 
-impl PathUri {
+impl Uri {
     /// The text with the scheme and the host lower-cased: what equality compares.
     fn lowered(&self) -> Cow<'_, str> {
         let has_upper =

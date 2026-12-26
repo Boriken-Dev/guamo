@@ -3,10 +3,10 @@
 mod support;
 
 use guamo::dialect::{HostRule, KeyCase, OptionKind, Repeated, Undeclared};
-use guamo::{ConnectionString, Dialect, Error, LocalError, PathUri, Problem, Standard};
+use guamo::{ConnectionString, Dialect, Error, LocalError, Problem, Standard, Uri};
 use support::{Desktop, Postgres, Sqlite, parse};
 
-fn uri(text: &str) -> PathUri {
+fn uri(text: &str) -> Uri {
     text.parse().unwrap_or_else(|why| panic!("{text}: {why}"))
 }
 
@@ -214,9 +214,9 @@ fn rule_3_a_control_character_raw_or_encoded_means_not_below_and_child_refuses_i
 
 #[test]
 fn rule_3_a_plain_windows_path_is_not_cut_at_a_question_mark_or_a_hash() {
-    let base = PathUri::from_windows_path("D:/x").unwrap();
+    let base = Uri::from_windows_path("D:/x").unwrap();
     for plain in ["D:/x/a?/../../y", "D:/x/a#/../../y"] {
-        let address = PathUri::from_windows_path(plain).unwrap();
+        let address = Uri::from_windows_path(plain).unwrap();
         assert_eq!(address.query(), None, "{plain}");
         assert_eq!(address.fragment(), None, "{plain}");
         assert!(
@@ -225,11 +225,7 @@ fn rule_3_a_plain_windows_path_is_not_cut_at_a_question_mark_or_a_hash() {
         );
         assert!(!address.is_under(&base), "{plain}");
     }
-    assert!(
-        PathUri::from_windows_path("D:/x/a?b")
-            .unwrap()
-            .is_under(&base)
-    );
+    assert!(Uri::from_windows_path("D:/x/a?b").unwrap().is_under(&base));
 }
 
 // Rule 4: `child` adds one component, percent-coded, before the query, and keeps the query.
@@ -279,11 +275,11 @@ fn rule_4_child_refuses_what_is_not_one_name() {
 #[test]
 fn rule_5_names_with_hash_question_and_percent_go_there_and_back() {
     let path = b"/home/a#b/c?d/100%/e f";
-    let address = PathUri::from_unix_path(path).unwrap();
+    let address = Uri::from_unix_path(path).unwrap();
     assert_eq!(address.as_str(), "file:///home/a%23b/c%3Fd/100%25/e%20f");
     assert_eq!(address.to_unix_path().unwrap(), path);
     let windows = r"C:\data\a#b\c?d\100%";
-    let address = PathUri::from_windows_path(windows).unwrap();
+    let address = Uri::from_windows_path(windows).unwrap();
     assert_eq!(address.as_str(), "file:///C:/data/a%23b/c%3Fd/100%25");
     assert_eq!(address.to_windows_path().unwrap(), windows);
 }
@@ -315,14 +311,13 @@ fn rule_5_windows_drives_and_unc_paths() {
         ),
         (r"C:\a b\", "file:///C:/a%20b/", r"C:\a b\"),
     ] {
-        let address =
-            PathUri::from_windows_path(path).unwrap_or_else(|why| panic!("{path}: {why}"));
+        let address = Uri::from_windows_path(path).unwrap_or_else(|why| panic!("{path}: {why}"));
         assert_eq!(address.as_str(), text, "{path}");
         assert_eq!(address.to_windows_path().unwrap(), back, "{path}");
     }
     for relative in ["x\\y", "\\x", "C:x", "C:", "", "\\\\"] {
         assert_eq!(
-            PathUri::from_windows_path(relative),
+            Uri::from_windows_path(relative),
             Err(LocalError::NotAbsolute.into()),
             "{relative:?}"
         );
@@ -368,7 +363,7 @@ fn rule_5_localhost_is_this_computer_and_another_host_is_refused_without_unc() {
 #[test]
 fn rule_5_a_unix_name_that_is_not_utf8_goes_there_and_back_without_loss() {
     let path: &[u8] = b"/srv/caf\xe9/\xff\xfe";
-    let address = PathUri::from_unix_path(path).unwrap();
+    let address = Uri::from_unix_path(path).unwrap();
     assert_eq!(address.as_str(), "file:///srv/caf%E9/%FF%FE");
     assert_eq!(address.to_unix_path().unwrap(), path);
     assert_eq!(address.name().unwrap().decode_utf8(), None);
@@ -377,20 +372,17 @@ fn rule_5_a_unix_name_that_is_not_utf8_goes_there_and_back_without_loss() {
         Err(LocalError::NotUnicode.into())
     );
     assert_eq!(
-        PathUri::from_unix_path(b"relative"),
+        Uri::from_unix_path(b"relative"),
         Err(LocalError::NotAbsolute.into())
     );
-    assert_eq!(
-        PathUri::from_unix_path(b"/a\0b"),
-        Err(LocalError::Nul.into())
-    );
+    assert_eq!(Uri::from_unix_path(b"/a\0b"), Err(LocalError::Nul.into()));
 }
 
 #[cfg(feature = "std")]
 #[test]
 fn rule_5_this_systems_path_goes_there_and_back() {
     let path = std::env::temp_dir().join("guamo a#b?c%d").join("e.txt");
-    let address = PathUri::from_path(&path).unwrap();
+    let address = Uri::from_path(&path).unwrap();
     assert!(address.as_str().starts_with("file:///"), "{address}");
     assert!(
         address.as_str().contains("guamo%20a%23b%3Fc%25d"),
@@ -398,7 +390,7 @@ fn rule_5_this_systems_path_goes_there_and_back() {
     );
     assert_eq!(address.to_path().unwrap(), path);
     assert_eq!(
-        PathUri::from_path(std::path::Path::new("relative")),
+        Uri::from_path(std::path::Path::new("relative")),
         Err(LocalError::NotAbsolute.into())
     );
 }
@@ -674,7 +666,7 @@ fn rule_9_the_host_keeps_its_spelling_and_is_compared_without_case() {
         "a path keeps its case"
     );
     use std::collections::HashSet;
-    let set: HashSet<PathUri> = [address, uri("https://EXAMPLE.org:8443/A/b")]
+    let set: HashSet<Uri> = [address, uri("https://EXAMPLE.org:8443/A/b")]
         .into_iter()
         .collect();
     assert_eq!(set.len(), 1);
@@ -689,7 +681,7 @@ fn rule_9_an_unknown_scheme_parses_and_prints_and_names_no_file_it_reads() {
     );
     assert_eq!(address.name().unwrap().as_str(), "exist");
     assert!(
-        PathUri::from_unix_path(b"/no/such/file/at/all").is_ok(),
+        Uri::from_unix_path(b"/no/such/file/at/all").is_ok(),
         "no I/O"
     );
 }
@@ -697,7 +689,7 @@ fn rule_9_an_unknown_scheme_parses_and_prints_and_names_no_file_it_reads() {
 #[test]
 fn rule_9_a_file_inside_an_archive_is_zip_with_the_inner_address_whole() {
     let inner = uri("https://h/a.zip?token=x#y");
-    let root = PathUri::archive("zip", &inner).unwrap();
+    let root = Uri::archive("zip", &inner).unwrap();
     assert_eq!(root.as_str(), "zip:https://h/a.zip?token=x#y!/");
     let member = root.join("dir/m.txt").unwrap();
     assert_eq!(member.as_str(), "zip:https://h/a.zip?token=x#y!/dir/m.txt");
@@ -711,11 +703,8 @@ fn rule_9_a_file_inside_an_archive_is_zip_with_the_inner_address_whole() {
     );
     assert_eq!(member.parent().unwrap().parent().unwrap(), root);
     assert_eq!(root.parent(), None);
-    assert!(!member.is_under(&PathUri::archive("zip", &uri("https://h/b.zip")).unwrap()));
-    let nested = PathUri::archive("zip", &member)
-        .unwrap()
-        .child("x")
-        .unwrap();
+    assert!(!member.is_under(&Uri::archive("zip", &uri("https://h/b.zip")).unwrap()));
+    let nested = Uri::archive("zip", &member).unwrap().child("x").unwrap();
     assert_eq!(nested.inner().unwrap(), member);
 }
 
@@ -727,7 +716,7 @@ fn rule_9_a_password_never_belongs_in_a_path_address() {
         "zip:https://u:s3cret@h/a.zip!/m",
         "zip:zip:https://u:s3cret@h/a.zip!/b.zip!/m",
     ] {
-        let refused = PathUri::parse(text).unwrap_err();
+        let refused = Uri::parse(text).unwrap_err();
         assert_eq!(refused, Error::Password, "{text}");
         for shown in [refused.to_string(), format!("{refused:?}")] {
             assert!(
@@ -737,7 +726,7 @@ fn rule_9_a_password_never_belongs_in_a_path_address() {
         }
     }
     assert!(
-        PathUri::parse("https://user@h/x").is_ok(),
+        Uri::parse("https://user@h/x").is_ok(),
         "a user alone is no secret"
     );
 }

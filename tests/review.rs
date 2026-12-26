@@ -6,23 +6,23 @@
 //! dialect whose hidden values overlap.
 
 use guamo::dialect::RestValue;
-use guamo::{ConnectionString, Dialect, Error, LocalError, PathUri, Problem, Standard};
+use guamo::{ConnectionString, Dialect, Error, LocalError, Problem, Standard, Uri};
 
-fn uri(text: &str) -> PathUri {
-    PathUri::parse(text).unwrap_or_else(|why| panic!("{text}: {why}"))
+fn uri(text: &str) -> Uri {
+    Uri::parse(text).unwrap_or_else(|why| panic!("{text}: {why}"))
 }
 
 #[test]
 fn a_folder_whose_name_ends_in_a_bang_is_a_folder() {
     for path in ["/home/ana/Yahoo!/a", "/a!/b!/c", "/x!"] {
-        let address = PathUri::from_unix_path(path.as_bytes()).unwrap();
+        let address = Uri::from_unix_path(path.as_bytes()).unwrap();
         assert_eq!(
             address.to_unix_path().unwrap(),
             path.as_bytes(),
             "{address}"
         );
     }
-    let windows = PathUri::from_windows_path(r"C:\Yahoo!\a").unwrap();
+    let windows = Uri::from_windows_path(r"C:\Yahoo!\a").unwrap();
     assert_eq!(windows.to_windows_path().unwrap(), r"C:\Yahoo!\a");
     // Written by hand, the `!` as it is.
     assert_eq!(
@@ -41,8 +41,8 @@ fn a_folder_whose_name_ends_in_a_bang_is_a_folder() {
 
 #[test]
 fn an_archive_in_such_a_folder_keeps_its_members() {
-    let archive = PathUri::from_unix_path(b"/Yahoo!/a.zip").unwrap();
-    let root = PathUri::archive("zip", &archive).unwrap();
+    let archive = Uri::from_unix_path(b"/Yahoo!/a.zip").unwrap();
+    let root = Uri::archive("zip", &archive).unwrap();
     let member = root.join("b/c").unwrap();
     assert_eq!(member.inner().unwrap(), archive);
     assert_eq!(member.components().count(), 2);
@@ -64,7 +64,7 @@ fn a_device_is_not_a_host() {
         );
     }
     for path in [r"\\.\pipe\x", r"\\?\GLOBALROOT\Device\x", r"\\?\\\.\x"] {
-        assert!(PathUri::from_windows_path(path).is_err(), "{path}");
+        assert!(Uri::from_windows_path(path).is_err(), "{path}");
     }
 }
 
@@ -80,7 +80,7 @@ fn an_address_with_no_path_names_no_file() {
     assert_eq!(uri("file:///").to_unix_path().unwrap(), b"/");
     // `C:` is the current folder of drive C.
     assert_eq!(
-        PathUri::from_windows_path("C:"),
+        Uri::from_windows_path("C:"),
         Err(Error::Local(LocalError::NotAbsolute))
     );
 }
@@ -99,7 +99,7 @@ fn an_ip_literal_needs_its_brackets() {
             "{text}"
         );
     }
-    assert!(PathUri::parse("file://::1/x").is_err());
+    assert!(Uri::parse("file://::1/x").is_err());
     let read = ConnectionString::parse("vnc://[::1]:5900", &Standard).unwrap();
     assert_eq!(read.host().unwrap().name(), "::1");
 }

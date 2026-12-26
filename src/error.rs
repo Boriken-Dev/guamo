@@ -38,7 +38,7 @@ pub enum Error {
     /// A value to restore has no place in the address: a password where there is no
     /// authority, or a key the dialect does not find in the rest it owns.
     NoPlace,
-    /// A name given to [`PathUri::child`](crate::PathUri::child) is not one path component.
+    /// A name given to [`Uri::child`](crate::Uri::child) is not one path component.
     Component(ComponentError),
     /// A `file:` address and a local path do not convert into each other.
     Local(LocalError),

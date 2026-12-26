@@ -14,12 +14,12 @@ extern crate std;
 pub mod connection;
 pub mod dialect;
 mod error;
-pub mod path_uri;
 mod percent;
 mod split;
+pub mod uri;
 
 pub use connection::ConnectionString;
 pub use dialect::{Dialect, Resolver, Standard};
 pub use error::{ComponentError, Error, LocalError, Problem};
-pub use path_uri::PathUri;
 pub use split::scheme_of;
+pub use uri::Uri;

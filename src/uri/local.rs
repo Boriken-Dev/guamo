@@ -9,11 +9,11 @@ use alloc::borrow::Cow;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::PathUri;
+use super::Uri;
 use crate::error::{Error, LocalError};
 use crate::percent;
 
-impl PathUri {
+impl Uri {
     /// The `file:` address of the absolute Unix path `path`, whose names are bytes: a name that
     /// is not UTF-8 is percent-coded and comes back whole from
     /// [`to_unix_path`](Self::to_unix_path). `#`, `?` and `%` in a name are coded too.
@@ -36,7 +36,7 @@ impl PathUri {
             }
             percent::encode_segment(&mut text, name);
         }
-        PathUri::parse(&text)
+        Uri::parse(&text)
     }
 
     /// The Unix path this `file:` address names, as bytes. `localhost` is this computer; the
@@ -121,7 +121,7 @@ impl PathUri {
             }
             percent::encode_segment(&mut text, name.as_bytes());
         }
-        PathUri::parse(&text)
+        Uri::parse(&text)
     }
 
     /// The Windows path this `file:` address names: `C:\…` for a drive, `\\host\share\…` for

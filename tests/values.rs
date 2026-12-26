@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use guamo::connection::{Builder, Place, Saved, Taken};
-use guamo::{ConnectionString, Error, PathUri, Standard};
+use guamo::{ConnectionString, Error, Standard, Uri};
 
 const SECRET: &str = "s3cret";
 
@@ -12,7 +12,7 @@ const SECRET: &str = "s3cret";
 fn the_types_are_send_and_sync() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<ConnectionString>();
-    assert_send_sync::<PathUri>();
+    assert_send_sync::<Uri>();
     assert_send_sync::<Error>();
     assert_send_sync::<Builder>();
     assert_send_sync::<Saved>();
@@ -38,8 +38,8 @@ fn a_path_address_reads_back_from_its_display() {
         "s3://b/k?versionId=2#f",
         "x+y:rootless/a",
     ] {
-        let parsed: PathUri = text.parse().unwrap();
-        assert_eq!(parsed.to_string().parse::<PathUri>().unwrap(), parsed);
+        let parsed: Uri = text.parse().unwrap();
+        assert_eq!(parsed.to_string().parse::<Uri>().unwrap(), parsed);
     }
 }
 

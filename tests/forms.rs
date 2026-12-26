@@ -3,7 +3,7 @@
 
 mod support;
 
-use guamo::{ConnectionString, PathUri};
+use guamo::{ConnectionString, Uri};
 use support::{dialect_of, parse, rebuilt, same_parts};
 
 /// Parses `text`, checks the round trips, and hands the result to the row's own checks.
@@ -21,10 +21,10 @@ fn row(text: &str) -> ConnectionString {
     parsed
 }
 
-fn path_row(text: &str) -> PathUri {
-    let parsed: PathUri = text.parse().unwrap_or_else(|why| panic!("{text}: {why}"));
+fn path_row(text: &str) -> Uri {
+    let parsed: Uri = text.parse().unwrap_or_else(|why| panic!("{text}: {why}"));
     assert_eq!(parsed.as_str(), text);
-    assert_eq!(parsed.to_string().parse::<PathUri>().unwrap(), parsed);
+    assert_eq!(parsed.to_string().parse::<Uri>().unwrap(), parsed);
     parsed
 }
 

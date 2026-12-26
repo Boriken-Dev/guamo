@@ -145,52 +145,52 @@ pub fn guamo::dialect::Resolver::schemes(&self) -> alloc::vec::Vec<alloc::string
 impl guamo::dialect::Resolver for [(&str, &dyn guamo::dialect::Dialect)]
 pub fn [(&str, &dyn guamo::dialect::Dialect)]::dialect(&self, &str) -> core::option::Option<&dyn guamo::dialect::Dialect>
 pub fn [(&str, &dyn guamo::dialect::Dialect)]::schemes(&self) -> alloc::vec::Vec<alloc::string::String>
-pub mod guamo::path_uri
-pub struct guamo::path_uri::Component<'a>
-impl<'a> guamo::path_uri::Component<'a>
-pub fn guamo::path_uri::Component<'a>::as_str(&self) -> &'a str
-pub fn guamo::path_uri::Component<'a>::decode(&self) -> alloc::borrow::Cow<'a, [u8]>
-pub fn guamo::path_uri::Component<'a>::decode_utf8(&self) -> core::option::Option<alloc::borrow::Cow<'a, str>>
-pub struct guamo::path_uri::PathUri
-impl guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::archive(&str, &Self) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::as_str(&self) -> &str
-pub fn guamo::path_uri::PathUri::authority(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::child(&self, &str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::components(&self) -> impl core::iter::traits::iterator::Iterator<Item = guamo::path_uri::Component<'_>> + '_
-pub fn guamo::path_uri::PathUri::fragment(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::host(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::inner(&self) -> core::option::Option<Self>
-pub fn guamo::path_uri::PathUri::is_under(&self, &Self) -> bool
-pub fn guamo::path_uri::PathUri::join(&self, &str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::name(&self) -> core::option::Option<guamo::path_uri::Component<'_>>
-pub fn guamo::path_uri::PathUri::parent(&self) -> core::option::Option<Self>
-pub fn guamo::path_uri::PathUri::parse(&str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::path(&self) -> &str
-pub fn guamo::path_uri::PathUri::query(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::query_value(&self, &str) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::relative_to(&self, &Self) -> core::option::Option<alloc::string::String>
-pub fn guamo::path_uri::PathUri::scheme(&self) -> &str
-pub fn guamo::path_uri::PathUri::without_query(&self) -> Self
-impl guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::from_path(&std::path::Path) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::from_unix_path(&[u8]) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::from_windows_path(&str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_path(&self) -> core::result::Result<std::path::PathBuf, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_unix_path(&self) -> core::result::Result<alloc::vec::Vec<u8>, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_windows_path(&self) -> core::result::Result<alloc::string::String, guamo::Error>
-impl core::cmp::Eq for guamo::path_uri::PathUri
-impl core::cmp::PartialEq for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::eq(&self, &Self) -> bool
-impl core::fmt::Debug for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::fmt::Display for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::hash::Hash for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::hash<H: core::hash::Hasher>(&self, &mut H)
-impl core::str::traits::FromStr for guamo::path_uri::PathUri
-pub type guamo::path_uri::PathUri::Err = guamo::Error
-pub fn guamo::path_uri::PathUri::from_str(&str) -> core::result::Result<Self, guamo::Error>
+pub mod guamo::uri
+pub struct guamo::uri::Component<'a>
+impl<'a> guamo::uri::Component<'a>
+pub fn guamo::uri::Component<'a>::as_str(&self) -> &'a str
+pub fn guamo::uri::Component<'a>::decode(&self) -> alloc::borrow::Cow<'a, [u8]>
+pub fn guamo::uri::Component<'a>::decode_utf8(&self) -> core::option::Option<alloc::borrow::Cow<'a, str>>
+pub struct guamo::uri::Uri
+impl guamo::uri::Uri
+pub fn guamo::uri::Uri::archive(&str, &Self) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::as_str(&self) -> &str
+pub fn guamo::uri::Uri::authority(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::child(&self, &str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::components(&self) -> impl core::iter::traits::iterator::Iterator<Item = guamo::uri::Component<'_>> + '_
+pub fn guamo::uri::Uri::fragment(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::host(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::inner(&self) -> core::option::Option<Self>
+pub fn guamo::uri::Uri::is_under(&self, &Self) -> bool
+pub fn guamo::uri::Uri::join(&self, &str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::name(&self) -> core::option::Option<guamo::uri::Component<'_>>
+pub fn guamo::uri::Uri::parent(&self) -> core::option::Option<Self>
+pub fn guamo::uri::Uri::parse(&str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::path(&self) -> &str
+pub fn guamo::uri::Uri::query(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::query_value(&self, &str) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::relative_to(&self, &Self) -> core::option::Option<alloc::string::String>
+pub fn guamo::uri::Uri::scheme(&self) -> &str
+pub fn guamo::uri::Uri::without_query(&self) -> Self
+impl guamo::uri::Uri
+pub fn guamo::uri::Uri::from_path(&std::path::Path) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::from_unix_path(&[u8]) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::from_windows_path(&str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::to_path(&self) -> core::result::Result<std::path::PathBuf, guamo::Error>
+pub fn guamo::uri::Uri::to_unix_path(&self) -> core::result::Result<alloc::vec::Vec<u8>, guamo::Error>
+pub fn guamo::uri::Uri::to_windows_path(&self) -> core::result::Result<alloc::string::String, guamo::Error>
+impl core::cmp::Eq for guamo::uri::Uri
+impl core::cmp::PartialEq for guamo::uri::Uri
+pub fn guamo::uri::Uri::eq(&self, &Self) -> bool
+impl core::fmt::Debug for guamo::uri::Uri
+pub fn guamo::uri::Uri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for guamo::uri::Uri
+pub fn guamo::uri::Uri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for guamo::uri::Uri
+pub fn guamo::uri::Uri::hash<H: core::hash::Hasher>(&self, &mut H)
+impl core::str::traits::FromStr for guamo::uri::Uri
+pub type guamo::uri::Uri::Err = guamo::Error
+pub fn guamo::uri::Uri::from_str(&str) -> core::result::Result<Self, guamo::Error>
 #[non_exhaustive] pub enum guamo::ComponentError
 pub guamo::ComponentError::Control
 pub guamo::ComponentError::Dot
@@ -279,46 +279,6 @@ pub fn guamo::connection::ConnectionString::hash<H: core::hash::Hasher>(&self, &
 impl core::str::traits::FromStr for guamo::connection::ConnectionString
 pub type guamo::connection::ConnectionString::Err = guamo::Error
 pub fn guamo::connection::ConnectionString::from_str(&str) -> core::result::Result<Self, guamo::Error>
-pub struct guamo::PathUri
-impl guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::archive(&str, &Self) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::as_str(&self) -> &str
-pub fn guamo::path_uri::PathUri::authority(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::child(&self, &str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::components(&self) -> impl core::iter::traits::iterator::Iterator<Item = guamo::path_uri::Component<'_>> + '_
-pub fn guamo::path_uri::PathUri::fragment(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::host(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::inner(&self) -> core::option::Option<Self>
-pub fn guamo::path_uri::PathUri::is_under(&self, &Self) -> bool
-pub fn guamo::path_uri::PathUri::join(&self, &str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::name(&self) -> core::option::Option<guamo::path_uri::Component<'_>>
-pub fn guamo::path_uri::PathUri::parent(&self) -> core::option::Option<Self>
-pub fn guamo::path_uri::PathUri::parse(&str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::path(&self) -> &str
-pub fn guamo::path_uri::PathUri::query(&self) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::query_value(&self, &str) -> core::option::Option<&str>
-pub fn guamo::path_uri::PathUri::relative_to(&self, &Self) -> core::option::Option<alloc::string::String>
-pub fn guamo::path_uri::PathUri::scheme(&self) -> &str
-pub fn guamo::path_uri::PathUri::without_query(&self) -> Self
-impl guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::from_path(&std::path::Path) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::from_unix_path(&[u8]) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::from_windows_path(&str) -> core::result::Result<Self, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_path(&self) -> core::result::Result<std::path::PathBuf, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_unix_path(&self) -> core::result::Result<alloc::vec::Vec<u8>, guamo::Error>
-pub fn guamo::path_uri::PathUri::to_windows_path(&self) -> core::result::Result<alloc::string::String, guamo::Error>
-impl core::cmp::Eq for guamo::path_uri::PathUri
-impl core::cmp::PartialEq for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::eq(&self, &Self) -> bool
-impl core::fmt::Debug for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::fmt::Display for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::hash::Hash for guamo::path_uri::PathUri
-pub fn guamo::path_uri::PathUri::hash<H: core::hash::Hasher>(&self, &mut H)
-impl core::str::traits::FromStr for guamo::path_uri::PathUri
-pub type guamo::path_uri::PathUri::Err = guamo::Error
-pub fn guamo::path_uri::PathUri::from_str(&str) -> core::result::Result<Self, guamo::Error>
 pub struct guamo::Standard
 impl guamo::dialect::Dialect for guamo::dialect::Standard
 pub fn guamo::dialect::Standard::hidden_in_rest(&self, &str) -> alloc::vec::Vec<guamo::dialect::RestValue>
@@ -330,6 +290,46 @@ pub fn guamo::dialect::Standard::plus_is_space(&self) -> bool
 pub fn guamo::dialect::Standard::repeated(&self) -> guamo::dialect::Repeated
 pub fn guamo::dialect::Standard::several_hosts(&self) -> bool
 pub fn guamo::dialect::Standard::undeclared(&self) -> guamo::dialect::Undeclared
+pub struct guamo::Uri
+impl guamo::uri::Uri
+pub fn guamo::uri::Uri::archive(&str, &Self) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::as_str(&self) -> &str
+pub fn guamo::uri::Uri::authority(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::child(&self, &str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::components(&self) -> impl core::iter::traits::iterator::Iterator<Item = guamo::uri::Component<'_>> + '_
+pub fn guamo::uri::Uri::fragment(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::host(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::inner(&self) -> core::option::Option<Self>
+pub fn guamo::uri::Uri::is_under(&self, &Self) -> bool
+pub fn guamo::uri::Uri::join(&self, &str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::name(&self) -> core::option::Option<guamo::uri::Component<'_>>
+pub fn guamo::uri::Uri::parent(&self) -> core::option::Option<Self>
+pub fn guamo::uri::Uri::parse(&str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::path(&self) -> &str
+pub fn guamo::uri::Uri::query(&self) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::query_value(&self, &str) -> core::option::Option<&str>
+pub fn guamo::uri::Uri::relative_to(&self, &Self) -> core::option::Option<alloc::string::String>
+pub fn guamo::uri::Uri::scheme(&self) -> &str
+pub fn guamo::uri::Uri::without_query(&self) -> Self
+impl guamo::uri::Uri
+pub fn guamo::uri::Uri::from_path(&std::path::Path) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::from_unix_path(&[u8]) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::from_windows_path(&str) -> core::result::Result<Self, guamo::Error>
+pub fn guamo::uri::Uri::to_path(&self) -> core::result::Result<std::path::PathBuf, guamo::Error>
+pub fn guamo::uri::Uri::to_unix_path(&self) -> core::result::Result<alloc::vec::Vec<u8>, guamo::Error>
+pub fn guamo::uri::Uri::to_windows_path(&self) -> core::result::Result<alloc::string::String, guamo::Error>
+impl core::cmp::Eq for guamo::uri::Uri
+impl core::cmp::PartialEq for guamo::uri::Uri
+pub fn guamo::uri::Uri::eq(&self, &Self) -> bool
+impl core::fmt::Debug for guamo::uri::Uri
+pub fn guamo::uri::Uri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for guamo::uri::Uri
+pub fn guamo::uri::Uri::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for guamo::uri::Uri
+pub fn guamo::uri::Uri::hash<H: core::hash::Hasher>(&self, &mut H)
+impl core::str::traits::FromStr for guamo::uri::Uri
+pub type guamo::uri::Uri::Err = guamo::Error
+pub fn guamo::uri::Uri::from_str(&str) -> core::result::Result<Self, guamo::Error>
 pub trait guamo::Dialect
 pub fn guamo::Dialect::hidden_in_rest(&self, &str) -> alloc::vec::Vec<guamo::dialect::RestValue>
 pub fn guamo::Dialect::host(&self) -> guamo::dialect::HostRule

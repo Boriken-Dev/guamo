@@ -4,7 +4,7 @@
 
 mod support;
 
-use guamo::{ConnectionString, Dialect, PathUri, Standard};
+use guamo::{ConnectionString, Dialect, Standard, Uri};
 use support::{Desktop, Hostless, Postgres, Random, Sqlite, rebuilt, same_parts};
 
 const SEED: u64 = 0x6775_616d_6f21;
@@ -43,11 +43,11 @@ fn check_connection(text: &str, dialect: &dyn Dialect) {
 }
 
 fn check_path(text: &str) {
-    let Ok(parsed) = PathUri::parse(text) else {
+    let Ok(parsed) = Uri::parse(text) else {
         return;
     };
     assert_eq!(parsed.as_str(), text);
-    assert_eq!(parsed.to_string().parse::<PathUri>().as_ref(), Ok(&parsed));
+    assert_eq!(parsed.to_string().parse::<Uri>().as_ref(), Ok(&parsed));
     let clean = !parsed.components().any(|part| {
         let decoded = part.decode();
         decoded
@@ -73,11 +73,11 @@ fn check_path(text: &str) {
     let _ = parsed.to_unix_path();
     let _ = parsed.to_windows_path();
     if let Ok(path) = parsed.to_unix_path() {
-        let again = PathUri::from_unix_path(&path).expect("a path from an address is absolute");
+        let again = Uri::from_unix_path(&path).expect("a path from an address is absolute");
         assert_eq!(again.to_unix_path().unwrap(), path, "{text:?}");
     }
     if let Ok(path) = parsed.to_windows_path() {
-        let again = PathUri::from_windows_path(&path)
+        let again = Uri::from_windows_path(&path)
             .unwrap_or_else(|why| panic!("{text:?} -> {path:?}: {why}"));
         assert_eq!(again.to_windows_path().unwrap(), path, "{text:?}");
     }
@@ -124,17 +124,17 @@ fn random_local_paths_go_there_and_back() {
                 ][random.below(11)],
             );
         }
-        let address = PathUri::from_unix_path(&bytes).unwrap();
+        let address = Uri::from_unix_path(&bytes).unwrap();
         assert_eq!(address.to_unix_path().unwrap(), bytes, "{address}");
         let mut windows =
             String::from(["C:\\", "\\\\server\\share\\", "\\\\?\\D:\\"][random.below(3)]);
         for _ in 0..random.below(8) {
             windows.push_str(["a", "\\", "/", "%", "#", "?", " ", "é", "x.y"][random.below(9)]);
         }
-        let address = PathUri::from_windows_path(&windows).unwrap();
+        let address = Uri::from_windows_path(&windows).unwrap();
         let back = address.to_windows_path().unwrap();
         assert_eq!(
-            PathUri::from_windows_path(&back).unwrap(),
+            Uri::from_windows_path(&back).unwrap(),
             address,
             "{windows:?} -> {back:?}"
         );

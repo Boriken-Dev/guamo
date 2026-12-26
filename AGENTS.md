@@ -7,20 +7,20 @@ package and is self-contained. Development documentation lives with the source a
 
 | Feature | Adds | Default |
 | --- | --- | --- |
-| `std` | `PathUri::from_path` and `PathUri::to_path`, by the rules of the system the crate is built for | yes |
+| `std` | `Uri::from_path` and `Uri::to_path`, by the rules of the system the crate is built for | yes |
 
 MSRV 1.85, edition 2024. No dependency. Without `std` the crate is `no_std` and needs `alloc`;
 everything but `from_path` and `to_path` is there, the Windows and Unix conversions included, so
 one system's rules can be used and tested on another. The crate holds no `unsafe`
 (`#![forbid(unsafe_code)]`), no `static`, does no I/O and logs nothing.
 
-The root re-exports `ConnectionString`, `PathUri`, `Dialect`, `Resolver`, `Standard`, `Error`,
+The root re-exports `ConnectionString`, `Uri`, `Dialect`, `Resolver`, `Standard`, `Error`,
 `Problem`, `ComponentError`, `LocalError` and `scheme_of`. The modules `connection`
 (`Builder`, `Host`, `Pair`, `Saved`, `Taken`, `Place`, `HIDDEN`), `dialect` (the trait and its
-answers) and `path_uri` (`Component`) are public.
+answers) and `uri` (`Component`) are public.
 
 Two types read addresses over one splitting layer: `ConnectionString` for what a program
-connects to, read by the rules of its kind (a `Dialect`), and `PathUri` for a file or a folder,
+connects to, read by the rules of its kind (a `Dialect`), and `Uri` for a file or a folder,
 which every caller reads alike. Both keep the text as given and decode in their accessors.
 
 ## Schemes
@@ -184,11 +184,11 @@ follows (`serial:///COM3`); `Optional` allows none (`shell://`, `unix:/run/a.soc
 is asked with the key as `key_case` reads it. A dialect is asked while parsing and its answers
 are kept: the string does not hold the dialect.
 
-## Path addresses (`guamo::path_uri`)
+## Path addresses (`guamo::uri`)
 
 ```rust
-pub struct PathUri;    // Clone, Eq, Hash, Display, Debug, FromStr
-impl PathUri {
+pub struct Uri;    // Clone, Eq, Hash, Display, Debug, FromStr
+impl Uri {
     pub fn parse(text: &str) -> Result<Self, Error>;
     pub fn archive(scheme: &str, inner: &Self) -> Result<Self, Error>;   // `zip:file:///a.zip!/`
 
@@ -298,6 +298,6 @@ an address is wrong slices its own copy at `at`, and should show it with `shown`
   it; vouch only for what may be written to disk.
 - A `ConnectionString` compares by text: two spellings of one address are different values.
 - `HostRule::Required` is the default: a dialect for a hostless kind must say so.
-- `PathUri::query_value` is not decoded; `ConnectionString::option` is.
+- `Uri::query_value` is not decoded; `ConnectionString::option` is.
 - `to_windows_path` refuses a host with a separator, NUL or a name that is not UTF-8; a check on
   the string before conversion is no check on the path.

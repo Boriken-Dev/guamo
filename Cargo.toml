@@ -1,7 +1,7 @@
 [package]
 name = "guamo"
 version = "0.0.0-alpha.0"
-description = "One way to read an address: connection strings with their secrets kept out of what is shown, and path URIs with an algebra and no I/O"
+description = "One way to read an address: connection strings with their secrets kept out of what is shown, and URIs with an algebra and no I/O"
 readme = "README.md"
 edition = "2024"
 rust-version = "1.85"

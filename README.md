@@ -5,7 +5,7 @@
 
 **One way to read an address: a scheme always, which alone picks the kind, and after it that
 kind's own form as written.** A `ConnectionString` says what to connect to and keeps its secrets
-out of everything shown; a `PathUri` names a file or a folder and has an algebra over its path,
+out of everything shown; a `Uri` names a file or a folder and has an algebra over its path,
 with no I/O. No dependency, no `unsafe`, and `no_std` with `alloc`. The public API, item by item,
 is in [`AGENTS.md`](https://github.com/Boriken-Dev/guamo/blob/main/AGENTS.md).
 
@@ -34,7 +34,7 @@ cargo add guamo --git https://github.com/Boriken-Dev/guamo
 
 | Feature | Adds | Needed for | Default |
 | --- | --- | --- | --- |
-| `std` | `PathUri::from_path` and `PathUri::to_path` | converting with `std::path` | yes |
+| `std` | `Uri::from_path` and `Uri::to_path` | converting with `std::path` | yes |
 
 With `default-features = false` the crate is `no_std` with `alloc`; the conversions of
 Windows and Unix paths as text stay.
@@ -79,16 +79,16 @@ assert_eq!(again.option("api-key").as_deref(), Some("k"));
 A path address, extended and compared by component:
 
 ```rust
-use guamo::PathUri;
+use guamo::Uri;
 
-let base: PathUri = "hf://o/n?ref=main".parse()?;
+let base: Uri = "hf://o/n?ref=main".parse()?;
 let file = base.child("ggml base.bin")?;
 assert_eq!(file.as_str(), "hf://o/n/ggml%20base.bin?ref=main");
 assert!(file.is_under(&base));
-let api: PathUri = "https://h/api/".parse()?;
-assert!("https://h/api/org%2Frepo".parse::<PathUri>()?.is_under(&api));
-assert!(!"https://h/api/..%2Fx".parse::<PathUri>()?.is_under(&api));
-assert_eq!(PathUri::from_windows_path(r"C:\data\a b.db")?.as_str(), "file:///C:/data/a%20b.db");
+let api: Uri = "https://h/api/".parse()?;
+assert!("https://h/api/org%2Frepo".parse::<Uri>()?.is_under(&api));
+assert!(!"https://h/api/..%2Fx".parse::<Uri>()?.is_under(&api));
+assert_eq!(Uri::from_windows_path(r"C:\data\a b.db")?.as_str(), "file:///C:/data/a%20b.db");
 # Ok::<(), guamo::Error>(())
 ```
 
@@ -96,10 +96,10 @@ assert_eq!(PathUri::from_windows_path(r"C:\data\a b.db")?.as_str(), "file:///C:/
 
 | Module | Holds |
 | --- | --- |
-| `guamo` (root) | `ConnectionString`, `PathUri`, `Dialect`, `Resolver`, `Standard`, `Error`, `scheme_of` |
+| `guamo` (root) | `ConnectionString`, `Uri`, `Dialect`, `Resolver`, `Standard`, `Error`, `scheme_of` |
 | `guamo::connection` | `Builder`, `Host`, `Pair`, `Saved`, `Taken`, `Place`, `HIDDEN` |
 | `guamo::dialect` | the `Dialect` and `Resolver` traits and the answers a dialect gives |
-| `guamo::path_uri` | `PathUri` and its `Component` |
+| `guamo::uri` | `Uri` and its `Component` |
 
 The shipped `AGENTS.md` is the header of every public item.
 

@@ -20,10 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   behind `HIDDEN`; `saved` returns the text without them and each value taken out by its place,
   and `restore` puts them back. A string with the marker where a secret would be does not parse,
   and no error shows any of the text it refused.
-- `PathUri`: an address of a file or a folder with any scheme. Children added by component
+- `Uri`: an address of a file or a folder with any scheme. Children added by component
   (`child`, `join`), `parent`, `name`, decoded `components`, `is_under` and `relative_to` over
   decoded components that refuse every spelling of `..`, archive members (`zip:<address>!/…`),
   and `file:` to and from local paths: Windows drives, UNC and `\\?\` paths, and Unix paths as
   bytes, each system's rules usable on the other.
 - `scheme_of`: the scheme of a text, a one-letter one being a Windows drive.
-- `no_std` with `alloc`; the `std` feature (default) adds `PathUri::from_path` and `to_path`.
+- `no_std` with `alloc`; the `std` feature (default) adds `Uri::from_path` and `to_path`.
