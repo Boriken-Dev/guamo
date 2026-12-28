@@ -291,5 +291,7 @@ fn a_secret_goes_into_memory_that_is_wiped() {
     let schema = SchemaRef::new(&schema).unwrap();
     let value = read_in(whole.options(), schema, Alloc::wiping()).unwrap();
     assert!(value.is_sensitive());
-    assert!(!format!("{value:?}").contains("hunter2"));
+    let plain = read(whole.options(), schema).unwrap();
+    assert!(dump(&plain).contains("hunter2"), "the dump shows contents");
+    assert!(!dump(&value).contains("hunter2"));
 }
